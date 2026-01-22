@@ -1,0 +1,15 @@
+user_id,event_type,event_timestamp,page_url,session_duration,device_type
+user_001,page_view,2024-01-15 10:30:00,/home,45,mobile
+user_001,click,2024-01-15 10:31:00,/products,120,mobile
+user_001,purchase,2024-01-15 12:00:00,/checkout,300,mobile
+user_001,page_view,2024-01-16 09:00:00,/home,60,mobile
+user_001,click,2024-01-16 09:15:00,/categories,90,mobile
+user_002,page_view,2024-01-15 11:00:00,/home,30,desktop
+user_002,click,2024-01-15 11:05:00,/about,45,desktop
+user_002,page_view,2024-01-16 14:00:00,/products,75,desktop
+user_003,page_view,2024-01-15 11:15:00,/about,60,tablet
+user_003,click,2024-01-15 11:20:00,/contact,40,tablet
+user_004,page_view,2024-01-15 13:00:00,/home,25,mobile
+user_005,page_view,2024-01-15 14:30:00,/products,50,desktop
+user_005,click,2024-01-15 14:35:00,/products/123,80,desktop
+user_005,purchase,2024-01-15 14:45:00,/checkout,200,desktop
