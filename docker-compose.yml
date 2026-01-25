@@ -42,6 +42,19 @@ services:
     networks:
       - segmentation-network
 
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "8085:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-segmentation:29092
+    depends_on:
+      - kafka
+    networks:
+      - segmentation-network
+
   superset:
     image: apache/superset:3.0.0
     container_name: superset
