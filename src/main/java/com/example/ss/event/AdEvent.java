@@ -1,42 +1,27 @@
 package com.example.ss.event;
 
+import lombok.Builder;
+import lombok.Data;
+
 import java.time.Instant;
 
+@Data
+@Builder
 public class AdEvent {
-
     private Instant eventTime;
+
     private String userId;
     private String campaignId;
     private String adId;
-    private String eventType;   // impression | click | purchase | refund
-    private Double cost;
-    private Double revenue;
 
-    public AdEvent() {}
+    private String eventType; // impression | click | purchase | refund
 
-    public AdEvent(
-            Instant eventTime,
-            String userId,
-            String campaignId,
-            String adId,
-            String eventType,
-            Double cost,
-            Double revenue
-    ) {
-        this.eventTime = eventTime;
-        this.userId = userId;
-        this.campaignId = campaignId;
-        this.adId = adId;
-        this.eventType = eventType;
-        this.cost = cost;
-        this.revenue = revenue;
-    }
+    private Double cost;      // advertiser cost
+    private Double revenue;   // platform revenue
 
-    public Instant getEventTime() { return eventTime; }
-    public String getUserId() { return userId; }
-    public String getCampaignId() { return campaignId; }
-    public String getAdId() { return adId; }
-    public String getEventType() { return eventType; }
-    public Double getCost() { return cost; }
-    public Double getRevenue() { return revenue; }
+    // optional but realistic extensions
+    private String device;
+    private String geo;
+    private String requestId;
 }
+

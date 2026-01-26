@@ -1,35 +1,42 @@
 package com.example.ss.simulator;
 
 import com.example.ss.event.AdEvent;
+import com.example.ss.generator.AdEventEnricher;
 import com.example.ss.kafka.AdEventProducer;
+import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.util.Random;
 
 @Component
+@RequiredArgsConstructor
 public class LiveEventGenerator {
 
     private final AdEventProducer producer;
-    private final Random random = new Random();
 
-    public LiveEventGenerator(AdEventProducer producer) {
-        this.producer = producer;
-    }
+    @Scheduled(fixedRate = 2000)
+    public void generate() {
 
-    @Scheduled(fixedRate = 5000)
-    public void emit() {
+        String eventType = AdEventEnricher.eventType();
+
         producer.publish(
-                new AdEvent(
-                        Instant.now(),
-                        "user-" + random.nextInt(1000),
-                        "camp-" + random.nextInt(10),
-                        "ad-" + random.nextInt(50),
-                        random.nextBoolean() ? "impression" : "click",
-                        0.01,
-                        null
-                )
+                AdEvent.builder()
+                        .eventTime(Instant.now())
+                        .eventType(eventType)
+                        .userId(AdEventEnricher.userId())
+                        .campaignId(AdEventEnricher.campaignId())
+                        .adId(AdEventEnricher.adId())
+                        .device(AdEventEnricher.device())
+                        .geo(AdEventEnricher.geo())
+                        .requestId(AdEventEnricher.requestId())
+                        .cost(eventType.equals("IMPRESSION")
+                                ? AdEventEnricher.cost()
+                                : null)
+                        .revenue(eventType.equals("CONVERSION")
+                                ? AdEventEnricher.revenue()
+                                : null)
+                        .build()
         );
     }
 }

@@ -1,30 +1,32 @@
 package com.example.ss.simulator;
 
 import com.example.ss.event.AdEvent;
+import com.example.ss.generator.AdEventEnricher;
 import com.example.ss.kafka.AdEventProducer;
-import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Random;
 
 @Component
+@RequiredArgsConstructor
 public class BootstrapEventGenerator {
 
-    private static final String MARKER = "bootstrap.done";
     private final AdEventProducer producer;
-    private final Random random = new Random();
 
-    public BootstrapEventGenerator(AdEventProducer producer) {
-        this.producer = producer;
-    }
+    private static final Path MARKER =
+            Paths.get(System.getProperty("user.home"), ".adtech_bootstrap_done");
 
-    @PostConstruct
-    public void generateHistory() throws Exception {
-        File marker = new File(MARKER);
-        if (marker.exists()) return;
+    @EventListener(ApplicationReadyEvent.class)
+    public void bootstrap() throws Exception {
+
+        if (Files.exists(MARKER)) return;
 
         Instant now = Instant.now();
 
@@ -32,20 +34,31 @@ public class BootstrapEventGenerator {
             Instant day = now.minus(d, ChronoUnit.DAYS);
 
             for (int i = 0; i < 500; i++) {
+
+                String eventType = AdEventEnricher.eventType();
+
                 producer.publish(
-                        new AdEvent(
-                                day.plusSeconds(random.nextInt(86400)),
-                                "user-" + random.nextInt(1000),
-                                "camp-" + random.nextInt(10),
-                                "ad-" + random.nextInt(50),
-                                "impression",
-                                0.01,
-                                null
-                        )
+                        AdEvent.builder()
+                                .eventTime(day.plusSeconds(i * 60))
+                                .eventType(eventType)
+                                .userId(AdEventEnricher.userId())
+                                .campaignId(AdEventEnricher.campaignId())
+                                .adId(AdEventEnricher.adId())
+                                .device(AdEventEnricher.device())
+                                .geo(AdEventEnricher.geo())
+                                .requestId(AdEventEnricher.requestId())
+                                .cost(eventType.equals("IMPRESSION")
+                                        ? AdEventEnricher.cost()
+                                        : null)
+                                .revenue(eventType.equals("CONVERSION")
+                                        ? AdEventEnricher.revenue()
+                                        : null)
+                                .build()
                 );
             }
         }
 
-        marker.createNewFile();
+        Files.createFile(MARKER);
+        System.out.println("✅ 30-day historical data bootstrapped");
     }
 }

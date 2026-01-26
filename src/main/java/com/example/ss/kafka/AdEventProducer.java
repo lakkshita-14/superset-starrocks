@@ -11,7 +11,7 @@ public class AdEventProducer {
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
 
-    private static final String TOPIC = "ad-events";
+    private static final String TOPIC = "ad_events";
 
     public AdEventProducer(
             KafkaTemplate<String, String> kafkaTemplate,
